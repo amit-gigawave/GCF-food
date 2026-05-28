@@ -1,0 +1,8 @@
+﻿.next/
+node_modules/
+tsconfig.tsbuildinfo
+*.log
+.env*
+!.env.example
+references/
+ascii_refs.js
