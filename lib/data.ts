@@ -1,12 +1,14 @@
-﻿export type MenuItem = {
+export type MenuItem = {
   id: string;
   name: string;
   description: string;
   price: number;
+  originalPrice?: number;
   isVeg?: boolean;
   bestseller?: boolean;
   spicy?: boolean;
   image: string;
+  offers?: string;
 };
 
 export type Restaurant = {
@@ -14,6 +16,7 @@ export type Restaurant = {
   name: string;
   cuisine: string;
   image: string;
+  image2?: string; // For split image card carousel
   rating: number;
   ratingCount: string;
   time: string;
@@ -27,31 +30,31 @@ export type Restaurant = {
 };
 
 export const categories = [
-  { name: "Khichdi", image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=260&q=80" },
+  { name: "All", image: "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=260&q=80" },
+  { name: "Khichdi", image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=260&q=80" },
+  { name: "North Indian", image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=260&q=80" },
+  { name: "Thali", image: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=260&q=80" },
   { name: "Biryani", image: "https://images.unsplash.com/photo-1563379091339-03246963d51a?auto=format&fit=crop&w=260&q=80" },
-  { name: "North Indian", image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=260&q=80" },
-  { name: "Paneer", image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=260&q=80" },
-  { name: "Breakfast", image: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=260&q=80" },
-  { name: "Thali", image: "https://images.unsplash.com/photo-1543353071-10c8ba85a904?auto=format&fit=crop&w=260&q=80" },
-  { name: "Sandwich", image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=260&q=80" },
-  { name: "Coffee", image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=260&q=80" }
+  { name: "Paneer", image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=260&q=80" },
+  { name: "Sandwich", image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=260&q=80" }
 ];
 
-export const cuisineTabs = ["All", "Khichdi", "North Ind.", "Thali", "Biryani"];
-export const filters = ["Filters", "Rating 4.0+", "Pure Veg", "Under Rs. 150", "Schedule"];
+export const cuisineTabs = ["All", "Khichdi", "North Indian", "Thali", "Biryani"];
+export const filters = ["Filters", "Under ₹150", "Schedule", "Rating 4.0+", "Pure Veg"];
 
 export const restaurants: Restaurant[] = [
   {
     id: "hotel-woods-inn",
     name: "Hotel Woods Inn",
-    cuisine: "North Indian",
+    cuisine: "North Indian • ₹150 for one",
     image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=80",
+    image2: "https://images.unsplash.com/photo-1563379091339-03246963d51a?auto=format&fit=crop&w=900&q=80", // right split photo for list view
     rating: 4.0,
     ratingCount: "451 ratings",
     time: "30-35 mins",
     distance: "1.3 km",
     locality: "Hoshangabad Locality",
-    priceForOne: "Rs. 150 for one",
+    priceForOne: "₹150 for one",
     offer: "50% OFF on select items",
     promoted: true,
     pureVeg: true,
@@ -61,10 +64,11 @@ export const restaurants: Restaurant[] = [
         name: "Kadhai Paneer with 5 Butter Roti",
         description: "Kadhai Paneer+5 Butter Roti",
         price: 144.5,
+        originalPrice: 289,
         isVeg: true,
         bestseller: true,
         spicy: true,
-        image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=500&q=80"
+        image: "https://images.unsplash.com/photo-1601050690597-df056fb4ce78?auto=format&fit=crop&w=500&q=80"
       },
       {
         id: "paneer-masala",
@@ -80,21 +84,29 @@ export const restaurants: Restaurant[] = [
         description: "Rich cashew gravy with paneer and mild spices",
         price: 249,
         isVeg: true,
-        image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=500&q=80"
+        image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        id: "tawa-paneer",
+        name: "Tawa Paneer",
+        description: "Spicy and tangy griddle cooked paneer",
+        price: 259,
+        isVeg: true,
+        image: "https://images.unsplash.com/photo-1601050690597-df056fb4ce78?auto=format&fit=crop&w=500&q=80"
       }
     ]
   },
   {
     id: "vatika-palace",
-    name: "Vatika Palace",
-    cuisine: "Pure Veg Restaurant",
+    name: "Vatika Palace Pure Veg Restaurant",
+    cuisine: "North Indian • Pure Veg Restaurant",
     image: "https://images.unsplash.com/photo-1543353071-10c8ba85a904?auto=format&fit=crop&w=900&q=80",
-    rating: 4.2,
+    rating: 3.9,
     ratingCount: "613 ratings",
     time: "25-30 mins",
     distance: "1 km",
     locality: "Hoshangabad Locality",
-    priceForOne: "Rs. 180 for one",
+    priceForOne: "₹180 for one",
     offer: "Items at 50% off",
     pureVeg: true,
     menu: [
@@ -115,22 +127,22 @@ export const restaurants: Restaurant[] = [
         isVeg: true,
         bestseller: true,
         spicy: true,
-        image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&w=500&q=80"
+        image: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?auto=format&fit=crop&w=500&q=80"
       }
     ]
   },
   {
     id: "ghar-ka-swad",
     name: "Ghar Ka Swad",
-    cuisine: "Indian, Homestyle",
+    cuisine: "North Indian • Homestyle",
     image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=80",
-    rating: 4.5,
-    ratingCount: "1K ratings",
+    rating: 3.8,
+    ratingCount: "500 ratings",
     time: "35-40 mins",
     distance: "2.1 km",
     locality: "Sanjay Nagar",
-    priceForOne: "Rs. 120 for one",
-    offer: "Rs. 50 OFF above Rs. 199",
+    priceForOne: "₹120 for one",
+    offer: "50% OFF select items",
     pureVeg: true,
     menu: [
       {
@@ -146,15 +158,15 @@ export const restaurants: Restaurant[] = [
   {
     id: "indian-coffee-house",
     name: "Indian Coffee House",
-    cuisine: "South Indian, Coffee",
-    image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+    cuisine: "South Indian • Coffee",
+    image: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=900&q=80",
     rating: 4.5,
     ratingCount: "900 ratings",
     time: "30-35 mins",
     distance: "1.8 km",
     locality: "Gwaltoli",
-    priceForOne: "Rs. 130 for one",
-    offer: "Rs. 50 OFF above Rs. 199",
+    priceForOne: "₹130 for one",
+    offer: "₹80 OFF above ₹199",
     menu: [
       {
         id: "filter-coffee-idli",
@@ -174,7 +186,6 @@ export const profileSections = [
   "Appearance",
   "Payment methods",
   "Food delivery",
-  "Your coupons",
   "Your orders",
   "Address book",
   "Your collections",

@@ -2,26 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=Caveat:wght@600;700&display=swap');
+
 :root {
-  --background: 38 32% 96%;
-  --foreground: 214 26% 14%;
+  --background: 0 0% 100%;
+  --foreground: 220 15% 12%;
   --card: 0 0% 100%;
-  --card-foreground: 214 26% 14%;
-  --primary: 173 62% 28%;
+  --card-foreground: 220 15% 12%;
+  --primary: 24 100% 50%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 42 95% 58%;
-  --secondary-foreground: 214 28% 12%;
-  --accent: 348 78% 60%;
+  --secondary: 43 96% 54%;
+  --secondary-foreground: 220 15% 12%;
+  --accent: 24 100% 50%;
   --accent-foreground: 0 0% 100%;
-  --muted: 36 24% 91%;
-  --muted-foreground: 215 13% 44%;
-  --success: 143 58% 38%;
+  --muted: 240 6% 96%;
+  --muted-foreground: 240 4% 46%;
+  --success: 134 61% 37%;
   --success-foreground: 0 0% 100%;
-  --border: 34 18% 84%;
-  --input: 34 18% 88%;
-  --ring: 173 62% 28%;
-  --shadow: 214 35% 16%;
-  --radius: 0.5rem;
+  --border: 240 6% 91%;
+  --input: 240 6% 91%;
+  --ring: 354 82% 60%;
+  --shadow: 240 4% 10%;
+  --radius: 0.75rem;
 }
 
 * {
@@ -29,12 +31,12 @@
 }
 
 html {
-  background: hsl(var(--background));
+  background: #f4f4f6;
 }
 
 body {
-  @apply bg-background text-foreground antialiased;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  @apply bg-[#f4f4f6] text-foreground antialiased;
+  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 button,
@@ -49,3 +51,8 @@ input {
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+.handwritten {
+  font-family: 'Caveat', cursive;
+}
+
