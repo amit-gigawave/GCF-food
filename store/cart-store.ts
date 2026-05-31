@@ -12,13 +12,20 @@ export type CartLine = {
 
 type CartState = {
   lines: CartLine[];
+  vegMode: boolean;
+  walletBalance: number;
   addItem: (restaurant: Restaurant, item: MenuItem) => void;
   removeItem: (itemId: string) => void;
   clear: () => void;
+  setVegMode: (vegMode: boolean) => void;
+  addWalletMoney: (amount: number) => void;
+  deductWalletMoney: (amount: number) => void;
 };
 
 export const useCartStore = create<CartState>((set) => ({
   lines: [],
+  vegMode: false,
+  walletBalance: 150.00, // Initial simulated balance
   addItem: (restaurant, item) =>
     set((state) => {
       const existing = state.lines.find((line) => line.item.id === item.id);
@@ -67,7 +74,10 @@ export const useCartStore = create<CartState>((set) => ({
         )
       };
     }),
-  clear: () => set({ lines: [] })
+  clear: () => set({ lines: [] }),
+  setVegMode: (vegMode) => set({ vegMode }),
+  addWalletMoney: (amount) => set((state) => ({ walletBalance: state.walletBalance + amount })),
+  deductWalletMoney: (amount) => set((state) => ({ walletBalance: Math.max(0, state.walletBalance - amount) }))
 }));
 
 export function selectCartSummary(lines: CartLine[]) {

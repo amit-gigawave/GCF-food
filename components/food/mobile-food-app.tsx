@@ -49,6 +49,29 @@ import {
 import { cn } from "@/lib/utils";
 import { selectCartSummary, useCartStore } from "@/store/cart-store";
 
+export function SafeImage({ src, alt, fill, className, ...props }: any) {
+  const [error, setError] = useState(false);
+  
+  if (error || !src) {
+    return (
+      <div className={cn("bg-gradient-to-tr from-slate-100 to-slate-200 flex items-center justify-center text-slate-400 select-none font-black text-[14px] w-full h-full relative", className)}>
+        <span>🍽️</span>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={alt || "Image"}
+      fill={fill}
+      className={className}
+      onError={() => setError(true)}
+      {...props}
+    />
+  );
+}
+
 type View = "login" | "otp" | "home" | "search" | "search_results" | "restaurant" | "checkout" | "profile" | "money" | "order_confirmed";
 
 function money(value: number) {
@@ -126,6 +149,7 @@ export function MobileFoodApp() {
               setVegMode={setVegMode}
               onSearch={() => setView("search")}
               onProfile={() => setView("profile")}
+              onMoney={() => setView("money")}
               onRestaurant={openRestaurant}
               restaurants={filteredRestaurants}
             />
@@ -168,6 +192,7 @@ export function MobileFoodApp() {
               onClear={() => {
                 setView("order_confirmed");
               }}
+              onAddMoney={() => setView("money")}
               lines={lines}
               addItem={addItem}
               removeItem={removeItem}
@@ -205,7 +230,7 @@ export function MobileFoodApp() {
           <div className="fixed bottom-[82px] left-1/2 z-40 -translate-x-1/2 w-[92%] max-w-[396px] bg-white rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] border border-slate-100 p-2 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="relative w-9 h-9 rounded-full overflow-hidden border border-slate-100 shrink-0">
-                <Image
+                <SafeImage
                   src={lines[0]?.item.image || "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=80&q=80"}
                   alt="food thumbnail"
                   fill
@@ -248,7 +273,7 @@ export function MobileFoodApp() {
         {/* Global Bottom Navigation (hidden on checkout screen) */}
         {view !== "checkout" && view !== "login" && view !== "otp" && view !== "order_confirmed" && (
           <BottomNav
-            active={view}
+            activeTab={view as any}
             onHome={() => setView("home")}
             onMoney={() => {
               setView("profile");
@@ -266,24 +291,24 @@ export function MobileFoodApp() {
 /* ==========================================================================
    Bottom Nav Component (Image 1 glassy capsule pill)
    ========================================================================== */
-function BottomNav({
-  active,
+export function BottomNav({
+  activeTab,
   onHome,
   onMoney,
   onProfile
 }: {
-  active: View;
+  activeTab: "home" | "profile" | "money" | "search" | "search_results" | "restaurant";
   onHome: () => void;
   onMoney: () => void;
   onProfile: () => void;
 }) {
-  const isHomeSelected = active === "home" || active === "search" || active === "search_results" || active === "restaurant";
-  const isMoneySelected = active === "money";
-  const isProfileSelected = active === "profile";
+  const isHomeSelected = activeTab === "home" || activeTab === "search" || activeTab === "search_results" || activeTab === "restaurant";
+  const isMoneySelected = activeTab === "money";
+  const isProfileSelected = activeTab === "profile" || activeTab === "money";
 
   return (
     <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-[340px] h-[54px] bg-white/90 backdrop-blur-md border border-slate-200/50 rounded-full flex items-center justify-around px-2 py-1.5 z-40 shadow-[0_8px_32px_rgba(0,0,0,0.08)]">
-      {/* Delivery Tab */}
+      {/* Dining Tab */}
       <button
         onClick={onHome}
         className={cn(
@@ -293,8 +318,8 @@ function BottomNav({
             : "text-slate-500 hover:text-slate-700 font-bold"
         )}
       >
-        <Bike className="w-4 h-4 shrink-0" />
-        <span>Delivery</span>
+        <Home className="w-4 h-4 shrink-0" />
+        <span>Dining</span>
       </button>
 
       {/* Under ₹250 Tab */}
@@ -310,10 +335,10 @@ function BottomNav({
 
       {/* History Tab */}
       <button
-        onClick={onMoney}
+        onClick={onProfile}
         className={cn(
           "transition-all duration-200 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-[11px]",
-          isMoneySelected 
+          isProfileSelected 
             ? "bg-[#fff3e0] border border-orange-100 text-[#ff6600] font-black" 
             : "text-slate-500 hover:text-slate-700 font-bold"
         )}
@@ -347,15 +372,15 @@ function RestaurantLargeCard({
         {hasSplit ? (
           <>
             <div className="relative flex-1 h-full">
-              <Image src={restaurant.image} alt={restaurant.name} fill className="object-cover" />
+              <SafeImage src={restaurant.image} alt={restaurant.name} fill className="object-cover" />
             </div>
             <div className="relative flex-1 h-full">
-              <Image src={restaurant.image2!} alt={restaurant.name} fill className="object-cover" />
+              <SafeImage src={restaurant.image2!} alt={restaurant.name} fill className="object-cover" />
             </div>
           </>
         ) : (
           <div className="relative w-full h-full">
-            <Image src={restaurant.image} alt={restaurant.name} fill className="object-cover" />
+            <SafeImage src={restaurant.image} alt={restaurant.name} fill className="object-cover" />
           </div>
         )}
 
@@ -370,9 +395,9 @@ function RestaurantLargeCard({
           <Bookmark className="w-4 h-4" />
         </button>
 
-        {/* FREE delivery ribbon bottom-left */}
-        <div className="absolute bottom-3 left-3 bg-[#4267b2] text-white text-[9px] font-extrabold px-2 py-0.5 rounded shadow-xs">
-          FREE delivery
+        {/* Dine-in & Pickup tags */}
+        <div className="absolute bottom-3 left-3 bg-emerald-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded shadow-xs">
+          Dine-in & Pickup
         </div>
 
         {/* Carousel Dots indicators */}
@@ -401,11 +426,11 @@ function RestaurantLargeCard({
           </div>
         </div>
 
-        {/* Distance and offer lines */}
+        {/* Locality and offer lines */}
         <div className="flex items-center gap-2 text-[10px] font-extrabold text-slate-500 border-t border-slate-50 pt-2">
           <span className="flex items-center gap-0.5"><Clock className="w-3.5 h-3.5 text-slate-400" /> {restaurant.time}</span>
           <span>•</span>
-          <span>{restaurant.distance}</span>
+          <span className="text-emerald-600">Dine-in & Pickup</span>
         </div>
 
         {/* Offer tag */}
@@ -429,11 +454,12 @@ function RestaurantLargeCard({
 /* ==========================================================================
    Home Screen Component (Image 1)
    ========================================================================== */
-function HomeScreen({
+export function HomeScreen({
   vegMode,
   setVegMode,
   onSearch,
   onProfile,
+  onMoney,
   onRestaurant,
   restaurants
 }: {
@@ -441,6 +467,7 @@ function HomeScreen({
   setVegMode: (v: boolean) => void;
   onSearch: () => void;
   onProfile: () => void;
+  onMoney: () => void;
   onRestaurant: (restaurant: Restaurant) => void;
   restaurants: Restaurant[];
 }) {
@@ -449,15 +476,19 @@ function HomeScreen({
       {/* Header (Image 1) */}
       <header className="px-4 pt-3 pb-2 bg-white flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          {/* Location details */}
-          <div className="flex items-start gap-2">
-            <MapPin className="w-5 h-5 text-[#ff6600] mt-0.5 shrink-0" />
-            <div className="flex flex-col text-left">
-              <span className="flex items-center gap-0.5 text-[15px] font-black text-slate-800 leading-tight">
-                Sanjay Nagar <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+          {/* Brand Logo & Context */}
+          <div className="flex items-center gap-2">
+            <div className="bg-[#ff6600] px-3 py-1 rounded-lg transform -skew-x-6 shadow-sm flex items-center justify-center shrink-0">
+              <span className="text-[14px] font-black italic tracking-tighter uppercase text-white leading-none font-sans">
+                gcf
               </span>
-              <span className="text-[11px] font-bold text-slate-500 truncate max-w-[170px]">
-                Gwaltoli, Narmadapuram
+            </div>
+            <div className="flex flex-col text-left leading-none">
+              <span className="text-[13px] font-black text-slate-800 uppercase tracking-wide leading-tight">
+                Dining App
+              </span>
+              <span className="text-[9px] font-bold text-slate-400 mt-0.5">
+                Tech Park Cafeterias
               </span>
             </div>
           </div>
@@ -477,7 +508,7 @@ function HomeScreen({
 
             {/* Wallet Icon */}
             <button
-              onClick={onProfile}
+              onClick={onMoney}
               className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center text-slate-700 bg-white hover:bg-slate-50"
             >
               <Wallet className="w-4 h-4" />
@@ -577,7 +608,7 @@ function HomeScreen({
                 className="flex flex-col items-center gap-1.5 shrink-0 focus:outline-none"
               >
                 <div className="relative w-14 h-14 rounded-full overflow-hidden border border-slate-100 bg-slate-50 shadow-xs">
-                  <Image src={c.image} alt={c.name} fill className="object-cover" />
+                  <SafeImage src={c.image} alt={c.name} fill className="object-cover" />
                 </div>
                 <span className="text-[11px] font-bold text-slate-600 truncate max-w-[64px]">
                   {c.name}
@@ -622,7 +653,7 @@ function HomeScreen({
               >
                 {/* Image block */}
                 <div className="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden">
-                  <Image src={r.image} alt={r.name} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <SafeImage src={r.image} alt={r.name} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
                   
                   {/* Offer tag top-left */}
                   <div className="absolute top-2 left-2 bg-black/75 backdrop-blur-xs text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">
@@ -642,7 +673,7 @@ function HomeScreen({
                     {r.name}
                   </h4>
                   <span className="text-[9px] font-bold text-slate-400 mt-0.5 leading-none">
-                    {r.time} • {r.distance}
+                    {r.time} • Dine-in & Pickup
                   </span>
                 </div>
               </div>
@@ -681,7 +712,7 @@ function HomeScreen({
 /* ==========================================================================
    Search Screen Component (Image 9)
    ========================================================================== */
-function SearchScreen({
+export function SearchScreen({
   onBack,
   onSearchSubmit,
   onRestaurant
@@ -772,7 +803,7 @@ function SearchScreen({
               className="flex flex-col items-center text-center focus:outline-none"
             >
               <div className="relative w-16 h-16 rounded-full overflow-hidden border border-slate-100 bg-slate-50 shadow-sm">
-                <Image src={c.image} alt={c.name} fill className="object-cover" />
+                <SafeImage src={c.image} alt={c.name} fill className="object-cover" />
               </div>
               <span className="mt-1.5 text-[11px] font-bold text-slate-700 leading-snug truncate max-w-[80px]">
                 {c.name}
@@ -789,7 +820,7 @@ function SearchScreen({
 /* ==========================================================================
    Search Results View (Image 4)
    ========================================================================== */
-function SearchResultsScreen({
+export function SearchResultsScreen({
   searchQuery,
   vegMode,
   setVegMode,
@@ -898,7 +929,7 @@ function SearchResultsScreen({
 /* ==========================================================================
    Restaurant Details Screen (Image 2 & 3)
    ========================================================================== */
-function RestaurantScreen({
+export function RestaurantScreen({
   restaurant,
   quantities,
   onBack,
@@ -979,8 +1010,8 @@ function RestaurantScreen({
         {/* Info Rows */}
         <div className="border-t border-slate-50 pt-2.5 flex flex-col gap-1 text-[11px] font-extrabold text-slate-600">
           <div className="flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>{restaurant.distance} • {restaurant.locality}</span>
+            <span className="text-[12px] shrink-0">🏢</span>
+            <span>{restaurant.locality} • Counter Pickup</span>
           </div>
           <div className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -1115,7 +1146,7 @@ function RestaurantScreen({
                   {/* Right photo pane with absolute Add button */}
                   <div className="w-[110px] shrink-0 flex flex-col items-center justify-start relative">
                     <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-slate-50 border border-slate-100">
-                      <Image src={item.image} alt={item.name} fill className="object-cover" />
+                      <SafeImage src={item.image} alt={item.name} fill className="object-cover" />
                     </div>
 
                     {/* ADD / Quantity toggle overlapping bottom of photo */}
@@ -1165,7 +1196,7 @@ function RestaurantScreen({
         <div className="fixed bottom-[142px] left-1/2 z-40 -translate-x-1/2 w-[90%] bg-gradient-to-r from-sky-400 to-sky-600 rounded-2xl shadow-md p-3 flex items-center gap-2 border border-sky-300">
           <TicketPercent className="w-5 h-5 text-white shrink-0" />
           <p className="text-[10px] font-extrabold text-white text-left leading-tight">
-            Free delivery unlocked & ₹144.50 saved on {restaurant.menu[0]?.name || "Kadhai Paneer"}
+            Corporate discount applied & ₹144.50 saved on {restaurant.menu[0]?.name || "Kadhai Paneer"}
           </p>
         </div>
       )}
@@ -1175,11 +1206,11 @@ function RestaurantScreen({
         <div className="fixed bottom-[82px] left-1/2 z-40 -translate-x-1/2 w-[90%] bg-[#ff6600] rounded-2xl shadow-[0_8px_24px_rgba(239,79,95,0.25)] border border-red-500 p-3 flex items-center justify-between text-white transform hover:scale-[1.01] transition-transform">
           <div className="text-left flex items-center gap-2">
             <div className="relative w-8 h-8 rounded-full overflow-hidden border border-white/20">
-              <Image src={restaurant.menu[0]?.image || restaurant.image} alt="food thumbnail" fill className="object-cover" />
+              <SafeImage src={restaurant.menu[0]?.image || restaurant.image} alt="food thumbnail" fill className="object-cover" />
             </div>
             <div>
               <span className="block text-[12px] font-black">1 item added</span>
-              <span className="block text-[9px] font-semibold text-white/85 leading-none mt-0.5">Free delivery unlocked</span>
+              <span className="block text-[9px] font-semibold text-white/85 leading-none mt-0.5">Corporate discount applied</span>
             </div>
           </div>
           
@@ -1202,9 +1233,10 @@ function RestaurantScreen({
 /* ==========================================================================
    Cart / Checkout View Component (Image 5, 8 & 10)
    ========================================================================== */
-function CheckoutScreen({
+export function CheckoutScreen({
   onBack,
   onClear,
+  onAddMoney,
   lines,
   addItem,
   removeItem,
@@ -1213,6 +1245,7 @@ function CheckoutScreen({
 }: {
   onBack: () => void;
   onClear: () => void;
+  onAddMoney: () => void;
   lines: any[];
   addItem: (restaurant: Restaurant, item: MenuItem) => void;
   removeItem: (itemId: string) => void;
@@ -1220,6 +1253,10 @@ function CheckoutScreen({
   setDonationAmount: (amt: number | null) => void;
 }) {
   const summary = selectCartSummary(lines);
+  const walletBalance = useCartStore((state) => state.walletBalance);
+  const deductWalletMoney = useCartStore((state) => state.deductWalletMoney);
+
+  const [insufficientError, setInsufficientError] = useState(false);
   
   // Math mock estimates matching screenshots
   const discountVal = lines.length ? 144.5 : 0;
@@ -1229,6 +1266,15 @@ function CheckoutScreen({
   const savedAmount = Math.max(173, Math.round(originalSubtotal - totalBill));
 
   const restaurant = restaurants.find((entry) => entry.id === lines[0]?.restaurantId) ?? restaurants[0];
+
+  const handlePlaceOrder = () => {
+    if (walletBalance >= totalBill) {
+      deductWalletMoney(totalBill);
+      onClear();
+    } else {
+      setInsufficientError(true);
+    }
+  };
 
   return (
     <div className="w-full bg-[#f4f4f6] flex flex-col text-left">
@@ -1379,7 +1425,7 @@ function CheckoutScreen({
             {restaurant.menu.slice(1).map((item) => (
               <div key={item.id} className="w-[100px] shrink-0 border border-slate-100 rounded-2xl overflow-hidden p-1.5 flex flex-col bg-[#f4f4f6]/50">
                 <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-slate-200">
-                  <Image src={item.image} alt={item.name} fill className="object-cover" />
+                  <SafeImage src={item.image} alt={item.name} fill className="object-cover" />
                 </div>
                 <h4 className="text-[10px] font-extrabold text-slate-800 truncate mt-1.5 leading-tight">
                   {item.name}
@@ -1414,7 +1460,7 @@ function CheckoutScreen({
           <div className="flex items-start gap-2.5 border-t border-slate-50 pt-3">
             <CheckCircle2 className="w-5 h-5 text-[#24963f] shrink-0 mt-0.5" />
             <div className="flex-1 flex flex-col">
-              <span className="font-extrabold text-slate-800">You saved ₹23 on delivery</span>
+              <span className="font-extrabold text-slate-800">You saved ₹23 on packaging</span>
               <span className="text-[10px] font-semibold text-blue-500">Auto-applied on your order</span>
             </div>
             <span className="font-black text-slate-400 shrink-0 select-none">Free</span>
@@ -1429,12 +1475,12 @@ function CheckoutScreen({
           </div>
         </div>
 
-        {/* Delivery Details panel (Image 8) */}
+        {/* Preparation Details panel */}
         <div className="bg-white rounded-3xl p-4 shadow-xs border border-slate-100 text-[12px] flex items-center justify-between gap-3 text-left">
           <div className="flex items-start gap-3">
             <Clock className="w-5 h-5 text-slate-400 mt-0.5 shrink-0" />
             <div className="flex flex-col">
-              <span className="font-extrabold text-slate-800">Delivery in {restaurant.time}</span>
+              <span className="font-extrabold text-slate-800">Pick up in {restaurant.time}</span>
               <button className="text-[10px] font-extrabold text-[#ff6600] border-b border-dashed border-orange-300 w-fit pb-[1px] mt-0.5 hover:text-[#e65c00]">
                 Want this later? Schedule it
               </button>
@@ -1552,6 +1598,21 @@ function CheckoutScreen({
 
       {/* Sticky Bottom Actions Container */}
       <div className="sticky bottom-0 left-0 w-full bg-white border-t border-slate-100 p-4 flex flex-col gap-3 z-45 shadow-[0_-8px_24px_rgba(0,0,0,0.06)]">
+        {/* Insufficient balance message */}
+        {insufficientError && (
+          <div className="bg-red-50 border border-red-150 rounded-xl p-3 flex flex-col gap-2">
+            <p className="text-[11px] font-black text-red-600 leading-tight">
+              Insufficient balance! Wallet balance is {money(walletBalance)} but total is {money(totalBill)}.
+            </p>
+            <button
+              onClick={onAddMoney}
+              className="text-[10px] font-black text-[#ff6600] hover:underline self-start"
+            >
+              Add Money to GCF Wallet ➔
+            </button>
+          </div>
+        )}
+
         {/* Cash back promo row */}
         <div className="bg-purple-50 border border-purple-100 rounded-xl p-2.5 flex items-center gap-2">
           <div className="w-6 h-6 bg-purple-200 text-purple-700 rounded-full flex items-center justify-center text-[12px] font-extrabold shrink-0">
@@ -1562,14 +1623,24 @@ function CheckoutScreen({
           </p>
         </div>
 
-        {/* Main sticky address action button */}
-        <button
-          onClick={onClear}
-          className="h-12 w-full bg-[#ff6600] hover:bg-[#e65c00] text-white rounded-2xl text-[13px] font-extrabold flex items-center justify-center gap-1 shadow-md active:scale-[0.99] transition-all"
-        >
-          <span>Select address at next step</span>
-          <ChevronRight className="w-4 h-4 stroke-[3px]" />
-        </button>
+        {/* Main sticky confirm/place order action button */}
+        {walletBalance >= totalBill ? (
+          <button
+            onClick={handlePlaceOrder}
+            className="h-12 w-full bg-[#ff6600] hover:bg-[#e65c00] text-white rounded-2xl text-[13px] font-extrabold flex items-center justify-center gap-1 shadow-md active:scale-[0.99] transition-all"
+          >
+            <span>Confirm & Pay with GCF Money</span>
+            <ChevronRight className="w-4 h-4 stroke-[3px]" />
+          </button>
+        ) : (
+          <button
+            onClick={onAddMoney}
+            className="h-12 w-full bg-[#24963f] hover:bg-[#1e7e34] text-white rounded-2xl text-[13px] font-extrabold flex items-center justify-center gap-1 shadow-md active:scale-[0.99] transition-all"
+          >
+            <span>Add Money to Wallet ({money(totalBill - walletBalance)} needed)</span>
+            <ChevronRight className="w-4 h-4 stroke-[3px]" />
+          </button>
+        )}
       </div>
 
     </div>
@@ -1579,7 +1650,7 @@ function CheckoutScreen({
 /* ==========================================================================
    Profile Screen Component (Image 7)
    ========================================================================== */
-function ProfileScreen({
+export function ProfileScreen({
   onBack,
   onMoney,
   vegMode,
@@ -1590,6 +1661,8 @@ function ProfileScreen({
   vegMode: boolean;
   setVegMode: (v: boolean) => void;
 }) {
+  const walletBalance = useCartStore((state) => state.walletBalance);
+
   return (
     <div className="w-full bg-[#f4f4f6] flex flex-col text-left">
       {/* Header */}
@@ -1651,7 +1724,7 @@ function ProfileScreen({
             </div>
             <div className="flex flex-col text-left">
               <span className="text-[10px] font-bold text-slate-400 leading-none">GCF Money</span>
-              <span className="text-[13px] font-black text-[#24963f] mt-1 leading-none">₹0</span>
+              <span className="text-[13px] font-black text-[#24963f] mt-1 leading-none">{money(walletBalance)}</span>
             </div>
           </div>
 
@@ -1716,13 +1789,13 @@ function ProfileScreen({
           </div>
         </div>
 
-        {/* Food Delivery Card Section */}
+        {/* Cafeteria & Dining Card Section */}
         <div className="bg-white rounded-3xl p-4 shadow-xs border border-slate-100 flex flex-col gap-3 relative">
           {/* Vertical Red Label accent */}
           <div className="absolute top-4 left-0 w-1 h-6 bg-[#ff6600] rounded-r-md"></div>
           
           <h3 className="text-[12px] font-black text-slate-800 pl-2 leading-none mb-1">
-            Food delivery
+            Cafeteria & Dining
           </h3>
 
           <div className="divide-y divide-slate-100 text-[12px] font-extrabold text-slate-700">
@@ -1734,13 +1807,7 @@ function ProfileScreen({
               <ChevronRight className="w-4 h-4 text-slate-400" />
             </div>
 
-            <div className="py-3 flex items-center justify-between cursor-pointer hover:text-slate-900">
-              <div className="flex items-center gap-2.5">
-                <MapPin className="w-4.5 h-4.5 text-slate-400 shrink-0" />
-                <span>Address book</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-400" />
-            </div>
+
 
             <div className="py-3 flex items-center justify-between cursor-pointer hover:text-slate-900">
               <div className="flex items-center gap-2.5">
@@ -1768,9 +1835,66 @@ function ProfileScreen({
 /* ==========================================================================
    GCF Money Screen Component (Image 6)
    ========================================================================== */
-function MoneyScreen({ onBack }: { onBack: () => void }) {
-  const [activeTab, setActiveTab] = useState("All");
+export function MoneyScreen({ onBack }: { onBack: () => void }) {
+  const [activeTab, setActiveTab] = useState("All Transactions");
   const tabs = ["All Transactions", "Additions", "Deductions", "Refunds"];
+  
+  const walletBalance = useCartStore((state) => state.walletBalance);
+  const addWalletMoney = useCartStore((state) => state.addWalletMoney);
+
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [addAmount, setAddAmount] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    if (showAddForm) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [showAddForm]);
+  
+  const [transactions, setTransactions] = useState([
+    { id: "tx1", title: "Refund for order #8215", amount: 45.00, type: "refund", date: "May 28, 2026" },
+    { id: "tx2", title: "Corporate wallet subsidy", amount: 200.00, type: "addition", date: "May 25, 2026" },
+    { id: "tx3", title: "Order at Woods Inn Dining", amount: 95.00, type: "deduction", date: "May 25, 2026" },
+  ]);
+
+  const handleAddMoney = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = parseFloat(addAmount);
+    if (isNaN(parsed) || parsed <= 0) {
+      setErrorMsg("Please enter a valid positive amount");
+      return;
+    }
+    
+    addWalletMoney(parsed);
+    setTransactions((prev) => [
+      {
+        id: `tx_${Date.now()}`,
+        title: "Added to Wallet",
+        amount: parsed,
+        type: "addition",
+        date: "Today"
+      },
+      ...prev
+    ]);
+    
+    setAddAmount("");
+    setShowAddForm(false);
+    setErrorMsg("");
+  };
+
+  const filteredTransactions = transactions.filter((tx) => {
+    if (activeTab === "All Transactions") return true;
+    if (activeTab === "Additions" && tx.type === "addition") return true;
+    if (activeTab === "Deductions" && tx.type === "deduction") return true;
+    if (activeTab === "Refunds" && tx.type === "refund") return true;
+    return false;
+  });
 
   return (
     <div className="w-full bg-white flex flex-col text-left">
@@ -1803,15 +1927,18 @@ function MoneyScreen({ onBack }: { onBack: () => void }) {
 
           <div className="flex flex-col gap-1.5 max-w-[280px]">
             <h2 className="text-[17px] font-black text-slate-800 leading-snug">
-              GCF Money
+              Available Balance: {money(walletBalance)}
             </h2>
             <p className="text-[11px] font-bold text-slate-400 leading-relaxed">
-              Add money to enjoy one-tap, seamless payments
+              Add money to enjoy one-tap, seamless payments at Tech Park Cafeterias
             </p>
           </div>
 
           {/* Add Money button */}
-          <button className="w-full h-12 bg-[#ff6600] hover:bg-[#e65c00] text-white rounded-2xl text-[13px] font-extrabold shadow-md active:scale-[0.99] transition-all">
+          <button
+            onClick={() => setShowAddForm(true)}
+            className="w-full h-12 bg-[#ff6600] hover:bg-[#e65c00] text-white rounded-2xl text-[13px] font-extrabold shadow-md active:scale-[0.99] transition-all"
+          >
             Add money
           </button>
         </div>
@@ -1825,7 +1952,7 @@ function MoneyScreen({ onBack }: { onBack: () => void }) {
           {/* Scrollable Horizontal Tabs Filter */}
           <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1">
             {tabs.map((tab) => {
-              const isSelected = activeTab === tab || (activeTab === "All" && tab === "All Transactions");
+              const isSelected = activeTab === tab;
               return (
                 <button
                   key={tab}
@@ -1843,28 +1970,122 @@ function MoneyScreen({ onBack }: { onBack: () => void }) {
             })}
           </div>
 
-          {/* Empty transactions list skeletons */}
-          <div className="mt-8 flex flex-col items-center gap-4">
-            <div className="w-full max-w-[240px] flex flex-col gap-3">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="border border-slate-100 bg-[#f4f4f6]/50 rounded-xl p-3 flex gap-2.5 items-center opacity-70">
-                  <div className="w-5 h-5 bg-slate-200 rounded-sm shrink-0"></div>
-                  <div className="flex-1 flex flex-col gap-1.5">
-                    <div className="w-20 h-2 bg-slate-200 rounded"></div>
-                    <div className="w-12 h-1.5 bg-slate-200 rounded"></div>
+          {/* Transactions List */}
+          <div className="mt-4 flex flex-col gap-3">
+            {filteredTransactions.length > 0 ? (
+              filteredTransactions.map((tx) => {
+                const isAddition = tx.type === "addition" || tx.type === "refund";
+                return (
+                  <div key={tx.id} className="border border-slate-100 bg-white rounded-2xl p-3 flex gap-3 items-center justify-between shadow-xs hover:bg-slate-50 transition-colors">
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        "w-9 h-9 rounded-full flex items-center justify-center font-bold text-[14px] shrink-0",
+                        isAddition ? "bg-emerald-50 text-emerald-600 border border-emerald-100" : "bg-orange-50 text-orange-600 border border-orange-100"
+                      )}>
+                        {isAddition ? "+" : "-"}
+                      </div>
+                      <div className="flex flex-col leading-tight">
+                        <span className="text-[12px] font-black text-slate-800">{tx.title}</span>
+                        <span className="text-[10px] font-bold text-slate-400 mt-0.5">{tx.date}</span>
+                      </div>
+                    </div>
+                    <span className={cn(
+                      "text-[13px] font-black leading-none",
+                      isAddition ? "text-emerald-600" : "text-slate-800"
+                    )}>
+                      {isAddition ? "+" : "-"}{money(tx.amount)}
+                    </span>
                   </div>
-                </div>
-              ))}
-            </div>
-            
-            <p className="text-[11px] font-extrabold text-slate-400 mt-2">
-              Your transactions will appear here
-            </p>
+                );
+              })
+            ) : (
+              <div className="mt-8 flex flex-col items-center gap-4">
+                <p className="text-[11px] font-extrabold text-slate-400">
+                  No transactions found for this filter
+                </p>
+              </div>
+            )}
           </div>
 
         </div>
 
       </div>
+
+      {/* Modal Overlay for Adding Money */}
+      {showAddForm && (
+        <div 
+          className="fixed inset-0 z-50 flex items-end justify-center p-0"
+          style={{ backgroundColor: "rgba(0, 0, 0, 0.6)" }}
+        >
+          {/* Dismiss backdrop */}
+          <div className="absolute inset-0" onClick={() => { setShowAddForm(false); setErrorMsg(""); }}></div>
+          
+          {/* Add Money Input Form Card */}
+          <form 
+            onSubmit={handleAddMoney} 
+            className="w-full max-w-[430px] bg-white rounded-t-[32px] p-6 pb-8 flex flex-col gap-4 text-left relative z-55 shadow-[0_-10px_36px_rgba(0,0,0,0.15)] animate-in slide-in-from-bottom duration-300"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-black text-slate-800">Add Money to GCF Wallet</span>
+              <button
+                type="button"
+                onClick={() => { setShowAddForm(false); setErrorMsg(""); }}
+                className="w-7 h-7 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Amount input block */}
+            <div className="flex items-center gap-1.5 border-b-2 border-slate-100 focus-within:border-[#ff6600] pb-2 transition-all mt-2">
+              <span className="text-3xl font-black text-slate-800 select-none">₹</span>
+              <input
+                type="number"
+                placeholder="Enter amount"
+                value={addAmount}
+                onChange={(e) => setAddAmount(e.target.value)}
+                className="flex-1 text-3xl font-black outline-none bg-transparent text-slate-800 placeholder-slate-200"
+                autoFocus
+              />
+            </div>
+            {errorMsg && <p className="text-[10px] font-extrabold text-red-500">{errorMsg}</p>}
+            
+            {/* Quick tags */}
+            <div className="flex items-center gap-2 mt-1 overflow-x-auto hide-scrollbar pb-1">
+              {[50, 100, 200, 500].map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => setAddAmount(amt.toString())}
+                  className="shrink-0 bg-slate-50 hover:bg-[#fff3e0] border border-slate-100 hover:border-orange-200 text-slate-600 hover:text-[#ff6600] px-3.5 py-1.5 rounded-full text-[10px] font-black transition-all cursor-pointer"
+                >
+                  +₹{amt}
+                </button>
+              ))}
+            </div>
+
+            {/* Confirm submit button */}
+            <button
+              type="submit"
+              disabled={!addAmount || parseFloat(addAmount) <= 0}
+              className="w-full h-12 bg-[#ff6600] disabled:bg-[#ff6600]/50 hover:bg-[#e65c00] text-white rounded-2xl text-[13px] font-extrabold shadow-md active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-1"
+            >
+              <span>Proceed to Add {addAmount ? `₹${addAmount}` : ""}</span>
+            </button>
+
+            {/* Secure footer */}
+            <div className="flex items-center justify-center gap-1.5 mt-1 select-none">
+              <svg className="w-3.5 h-3.5 text-sky-500 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span className="text-[10px] font-black text-slate-400">
+                Secure payments powered by GCF Pay
+              </span>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
@@ -1903,7 +2124,7 @@ export function LoginScreen({
 
         {/* Title */}
         <h1 className="text-white text-[19px] font-black leading-tight tracking-wider uppercase mt-4 max-w-[280px]">
-          INDIA'S #1 FOOD DELIVERY APP
+          INDIA'S #1 TECH PARK DINING APP
         </h1>
 
         {/* GCF stylized Logo */}
@@ -1919,48 +2140,28 @@ export function LoginScreen({
       {/* Middle Collage (Peach background) */}
       <div className="relative w-full flex-1 min-h-[160px] max-h-[220px] bg-[#ebd2b4] flex items-center justify-center overflow-hidden shrink-0">
         {/* Plate 1: Spring rolls (Top Left) */}
-        <div className="absolute top-[8%] left-[-4%] w-20 h-20 rounded-full overflow-hidden border-[2.5px] border-white shadow-lg rotate-12">
-          <img
-            src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=120&q=80"
-            alt="Spring rolls"
-            className="w-full h-full object-cover"
-          />
+        <div className="absolute top-[8%] left-[-4%] w-20 h-20 rounded-full flex items-center justify-center bg-gradient-to-tr from-amber-50 to-orange-100 border-[2.5px] border-white shadow-lg rotate-12 select-none text-3xl">
+          <span>🌯</span>
         </div>
 
         {/* Plate 2: Soup bowl (Bottom Left) */}
-        <div className="absolute bottom-[5%] left-[-2%] w-24 h-24 rounded-full overflow-hidden border-[2.5px] border-white shadow-lg -rotate-12">
-          <img
-            src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=80"
-            alt="Soup bowl"
-            className="w-full h-full object-cover"
-          />
+        <div className="absolute bottom-[5%] left-[-2%] w-24 h-24 rounded-full flex items-center justify-center bg-gradient-to-tr from-emerald-50 to-teal-100 border-[2.5px] border-white shadow-lg -rotate-12 select-none text-4xl">
+          <span>🍲</span>
         </div>
 
         {/* Plate 3: Curry (Bottom Center) */}
-        <div className="absolute bottom-[-10%] left-[32%] w-26 h-26 rounded-full overflow-hidden border-[2.5px] border-white shadow-lg z-20">
-          <img
-            src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=150&q=80"
-            alt="Curry"
-            className="w-full h-full object-cover"
-          />
+        <div className="absolute bottom-[-10%] left-[32%] w-26 h-26 rounded-full flex items-center justify-center bg-gradient-to-tr from-yellow-50 to-amber-100 border-[2.5px] border-white shadow-lg z-20 select-none text-4xl">
+          <span>🍛</span>
         </div>
 
         {/* Plate 4: Pizza (Top Right) */}
-        <div className="absolute top-[5%] right-[-6%] w-24 h-24 rounded-full overflow-hidden border-[2.5px] border-white shadow-lg -rotate-6">
-          <img
-            src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=120&q=80"
-            alt="Pizza"
-            className="w-full h-full object-cover"
-          />
+        <div className="absolute top-[5%] right-[-6%] w-24 h-24 rounded-full flex items-center justify-center bg-gradient-to-tr from-rose-50 to-red-100 border-[2.5px] border-white shadow-lg -rotate-6 select-none text-4xl">
+          <span>🍕</span>
         </div>
 
         {/* Plate 5: Pancakes (Bottom Right) */}
-        <div className="absolute bottom-[10%] right-[-5%] w-22 h-22 rounded-full overflow-hidden border-[2.5px] border-white shadow-lg rotate-12">
-          <img
-            src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=120&q=80"
-            alt="Pancakes"
-            className="w-full h-full object-cover"
-          />
+        <div className="absolute bottom-[10%] right-[-5%] w-22 h-22 rounded-full flex items-center justify-center bg-gradient-to-tr from-orange-50 to-amber-100 border-[2.5px] border-white shadow-lg rotate-12 select-none text-3xl">
+          <span>🥞</span>
         </div>
 
         {/* Center Paper Bag */}
@@ -2231,7 +2432,7 @@ export function OtpScreen({
 /* ==========================================================================
    Order Confirmed Screen Component
    ========================================================================== */
-function OrderConfirmedScreen({ onContinue }: { onContinue: () => void }) {
+export function OrderConfirmedScreen({ onContinue }: { onContinue: () => void }) {
   return (
     <div className="w-full flex-1 bg-white flex flex-col justify-between p-6 text-slate-800 font-sans text-center min-h-[calc(100vh-2rem)]">
       {/* Top spacer */}
@@ -2252,45 +2453,45 @@ function OrderConfirmedScreen({ onContinue }: { onContinue: () => void }) {
             Your Order is Confirmed!
           </h2>
           <p className="text-[12px] font-bold text-slate-400 max-w-[280px] mx-auto leading-relaxed">
-            Thank you for ordering with GCF Food. Your delicious meal is being prepared and will be delivered shortly.
+            Thank you for ordering with GCF Food. Your delicious meal is being prepared by the tech park kitchen.
           </p>
         </div>
 
-        {/* Estimated delivery banner */}
+        {/* Estimated preparation banner */}
         <div className="w-full max-w-[320px] border border-slate-100 bg-[#f4f4f6]/50 rounded-2xl p-4 text-left flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-[#fff3e0] flex items-center justify-center text-[#ff6600] shrink-0">
             <Clock className="w-5 h-5" />
           </div>
           <div className="flex flex-col leading-tight">
-            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wide">ESTIMATED DELIVERY</span>
-            <span className="text-[14px] font-black text-slate-800 mt-0.5">25 - 30 Minutes</span>
+            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wide">ESTIMATED PREPARATION TIME</span>
+            <span className="text-[14px] font-black text-slate-800 mt-0.5">10 - 15 Minutes</span>
           </div>
         </div>
 
-        {/* Delivery Address panel */}
+        {/* Pickup Counter Details */}
         <div className="w-full max-w-[320px] border border-slate-100 bg-[#f4f4f6]/50 rounded-2xl p-4 text-left flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#e8f0fe] flex items-center justify-center text-blue-600 shrink-0">
-            <MapPin className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-full bg-[#fff3e0] flex items-center justify-center text-[#ff6600] shrink-0">
+            <ShoppingBag className="w-5 h-5" />
           </div>
           <div className="flex flex-col leading-tight">
-            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wide">DELIVERING TO</span>
-            <span className="text-[13px] font-black text-slate-800 mt-0.5 truncate max-w-[200px]">Sanjay Nagar, Gwaltoli, Narmadapuram</span>
+            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wide">PICKUP COUNTER</span>
+            <span className="text-[13px] font-black text-slate-800 mt-0.5 truncate max-w-[200px]">Counter 3 (Tech Park Cafeteria)</span>
           </div>
         </div>
 
-        {/* Moving Delivery Rider Animation Mockup */}
+        {/* Cooking Preparation Animation Mockup */}
         <div className="w-full max-w-[300px] mt-2 flex flex-col gap-1.5 items-center">
           <div className="w-full h-1 bg-slate-100 rounded-full relative overflow-hidden">
             {/* Pulsing indicator line */}
-            <div className="absolute top-0 left-0 h-full w-[60%] bg-green-500 rounded-full"></div>
+            <div className="absolute top-0 left-0 h-full w-[70%] bg-[#ff6600] rounded-full"></div>
             {/* Pulsing rider dot */}
-            <div className="absolute top-[-2px] left-[58%] w-2 h-2 rounded-full bg-green-500 border border-white animate-pulse"></div>
+            <div className="absolute top-[-2px] left-[68%] w-2 h-2 rounded-full bg-[#ff6600] border border-white animate-pulse"></div>
           </div>
           
           <div className="flex justify-between w-full text-[9px] font-black text-slate-400 uppercase tracking-wider px-1">
-            <span>Kitchen</span>
-            <span className="text-green-600 font-extrabold">On the way</span>
-            <span>Home</span>
+            <span>Order Placed</span>
+            <span className="text-[#ff6600] font-extrabold">Preparing Food</span>
+            <span>Ready for Pickup</span>
           </div>
         </div>
       </div>

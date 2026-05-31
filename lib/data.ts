@@ -53,7 +53,7 @@ export const restaurants: Restaurant[] = [
     ratingCount: "451 ratings",
     time: "30-35 mins",
     distance: "1.3 km",
-    locality: "Hoshangabad Locality",
+    locality: "Raheja Mindspace, Hyderabad",
     priceForOne: "₹150 for one",
     offer: "50% OFF on select items",
     promoted: true,
@@ -105,7 +105,7 @@ export const restaurants: Restaurant[] = [
     ratingCount: "613 ratings",
     time: "25-30 mins",
     distance: "1 km",
-    locality: "Hoshangabad Locality",
+    locality: "RMZ Ecospace, Bangalore",
     priceForOne: "₹180 for one",
     offer: "Items at 50% off",
     pureVeg: true,
@@ -140,7 +140,7 @@ export const restaurants: Restaurant[] = [
     ratingCount: "500 ratings",
     time: "35-40 mins",
     distance: "2.1 km",
-    locality: "Sanjay Nagar",
+    locality: "Raheja Mindspace, Hyderabad",
     priceForOne: "₹120 for one",
     offer: "50% OFF select items",
     pureVeg: true,
@@ -164,7 +164,7 @@ export const restaurants: Restaurant[] = [
     ratingCount: "900 ratings",
     time: "30-35 mins",
     distance: "1.8 km",
-    locality: "Gwaltoli",
+    locality: "Sattva Tech Park, Bangalore",
     priceForOne: "₹130 for one",
     offer: "₹80 OFF above ₹199",
     menu: [
@@ -187,7 +187,6 @@ export const profileSections = [
   "Payment methods",
   "Food delivery",
   "Your orders",
-  "Address book",
   "Your collections",
   "Manage recommendations"
 ];
