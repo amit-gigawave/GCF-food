@@ -12,7 +12,7 @@ export default function CheckoutPage() {
   const addItem = useCartStore((state) => state.addItem);
   const removeItem = useCartStore((state) => state.removeItem);
 
-  const [donationAmount, setDonationAmount] = useState<number | null>(15);
+  const [donationAmount, setDonationAmount] = useState<number | null>(null);
 
   return (
     <PageWrapper showBottomNav={false} showCartBar={false}>

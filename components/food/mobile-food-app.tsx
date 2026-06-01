@@ -84,7 +84,7 @@ export function MobileFoodApp() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant>(restaurants[0]);
   const [vegMode, setVegMode] = useState(false);
-  const [donationAmount, setDonationAmount] = useState<number | null>(15); // Default 1 meal = 15
+  const [donationAmount, setDonationAmount] = useState<number | null>(null);
 
   const lines = useCartStore((state) => state.lines);
   const addItem = useCartStore((state) => state.addItem);
@@ -473,8 +473,8 @@ export function HomeScreen({
 }) {
   return (
     <div className="w-full bg-white flex flex-col">
-      {/* Header (Image 1) */}
-      <header className="px-4 pt-3 pb-2 bg-white flex flex-col gap-2">
+      {/* Header */}
+      <header className="px-4 pt-4 pb-3 bg-white border-b border-slate-100 flex flex-col gap-2">
         <div className="flex items-center justify-between">
           {/* Brand Logo & Context */}
           <div className="flex items-center gap-2">
@@ -493,23 +493,13 @@ export function HomeScreen({
             </div>
           </div>
 
-          {/* Badges container */}
+          {/* Icons container */}
           <div className="flex items-center gap-2">
-            {/* GCF Gold badge */}
-            <div className="border border-[#d4af37] bg-white rounded-xl px-2 py-0.5 flex items-center gap-1 shadow-xs cursor-pointer hover:bg-slate-50">
-              <span className="w-3.5 h-3.5 bg-[#d4af37] text-white rounded-full flex items-center justify-center font-bold text-[8px] pt-[1px] shrink-0">
-                ★
-              </span>
-              <div className="flex flex-col items-start leading-none text-left">
-                <span className="text-[7px] font-extrabold text-[#d4af37]">GOLD</span>
-                <span className="text-[9px] font-black text-slate-800">₹1</span>
-              </div>
-            </div>
-
             {/* Wallet Icon */}
             <button
               onClick={onMoney}
               className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center text-slate-700 bg-white hover:bg-slate-50"
+              title="GCF Wallet"
             >
               <Wallet className="w-4 h-4" />
             </button>
@@ -518,178 +508,24 @@ export function HomeScreen({
             <button
               onClick={onProfile}
               className="w-8 h-8 rounded-full bg-[#e8f0fe] border border-blue-100 flex items-center justify-center text-blue-600 font-extrabold text-[14px]"
+              title="Profile"
             >
               A
-            </button>
-          </div>
-        </div>
-
-        {/* Search bar & Veg Mode toggle */}
-        <div className="flex items-center gap-3 mt-1.5">
-          {/* Search container */}
-          <div
-            onClick={onSearch}
-            className="flex-1 h-11 bg-white border border-slate-200 rounded-2xl shadow-sm px-3 flex items-center gap-2.5 cursor-pointer hover:border-slate-300"
-          >
-            <Search className="w-4.5 h-4.5 text-[#ff6600]" />
-            <span className="flex-1 text-[13px] font-semibold text-slate-400">
-              Search "workout diet"
-            </span>
-            <div className="w-[1px] h-4 bg-slate-200"></div>
-            <Mic className="w-4.5 h-4.5 text-[#ff6600]" />
-          </div>
-
-          {/* Veg Mode switch */}
-          <div className="flex flex-col items-center leading-none">
-            <span className="text-[8px] font-black text-slate-400 mb-0.5 tracking-wider">VEG MODE</span>
-            <button
-              onClick={() => setVegMode(!vegMode)}
-              className={cn(
-                "w-9 h-5 rounded-full p-[2px] transition-colors relative duration-200",
-                vegMode ? "bg-[#24963f]" : "bg-slate-200"
-              )}
-            >
-              <div
-                className={cn(
-                  "w-4 h-4 bg-white rounded-full shadow-md transition-transform duration-200 transform",
-                  vegMode ? "translate-x-4" : "translate-x-0"
-                )}
-              ></div>
             </button>
           </div>
         </div>
       </header>
 
       {/* Main content scroll container */}
-      <div className="flex-1 bg-[#f4f4f6] px-4 pt-3 space-y-4">
-        {/* Banner (GPL Hand Cricket) */}
-        <div className="relative w-full aspect-[16/9] bg-gradient-to-br from-[#12a6e9] to-[#046ca9] rounded-3xl overflow-hidden shadow-sm flex flex-col items-center justify-between p-3">
-          {/* BHIM banner overlay */}
-          <div className="absolute top-2 w-[42px] h-[16px] bg-white rounded flex items-center justify-center p-[2px] shadow-xs">
-            <span className="text-[7px] font-black tracking-tighter text-blue-900 leading-none">
-              BHIM<span className="text-orange-500 font-extrabold">▶</span>
-            </span>
-          </div>
-
-          {/* Cartoon hands background & burst */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.15)_0%,transparent_70%)] flex items-center justify-between px-4">
-            {/* Blue Hand (2 gesture) */}
-            <div className="w-20 h-20 relative transform -rotate-12 translate-y-3 opacity-90 animate-bounce">
-              <span className="text-[44px] select-none">✌️</span>
-            </div>
-            {/* Red Hand (thumbs up) */}
-            <div className="w-20 h-20 relative transform rotate-12 translate-y-3 opacity-90 animate-bounce delay-150">
-              <span className="text-[44px] select-none">👍</span>
-            </div>
-          </div>
-
-          {/* Banner content */}
-          <div className="mt-8 flex flex-col items-center text-center z-10">
-            <h3 className="text-white text-[15px] font-black tracking-wide leading-none uppercase drop-shadow-sm">
-              GPL
-            </h3>
-            <h2 className="text-white text-[18px] font-black leading-tight drop-shadow-sm uppercase">
-              Hand Cricket
-            </h2>
-          </div>
-
-          <button className="bg-white hover:bg-slate-50 text-slate-800 border-2 border-red-500 text-[11px] font-extrabold px-6 py-1.5 rounded-full shadow-[0_4px_0_#ff6600] hover:translate-y-[1px] hover:shadow-[0_3px_0_#ff6600] active:translate-y-[4px] active:shadow-none transition-all z-10">
-            PLAY & WIN
-          </button>
-        </div>
-
-        {/* Categories Circle list */}
-        <div className="bg-white rounded-2xl p-3 shadow-xs">
-          <div className="flex items-center gap-4 overflow-x-auto hide-scrollbar pb-1">
-            {categories.map((c) => (
-              <button
-                key={c.name}
-                onClick={onSearch}
-                className="flex flex-col items-center gap-1.5 shrink-0 focus:outline-none"
-              >
-                <div className="relative w-14 h-14 rounded-full overflow-hidden border border-slate-100 bg-slate-50 shadow-xs">
-                  <SafeImage src={c.image} alt={c.name} fill className="object-cover" />
-                </div>
-                <span className="text-[11px] font-bold text-slate-600 truncate max-w-[64px]">
-                  {c.name}
-                </span>
-                {c.name === "All" && <div className="w-6 h-[3px] bg-[#ff6600] rounded-full"></div>}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Horizontal Quick Filters */}
-        <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar py-0.5">
-          <button className="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold text-slate-600 flex items-center gap-1 shrink-0 shadow-xs">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" /> Filters <ChevronDown className="w-3 h-3 text-slate-400" />
-          </button>
-          <button className="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold text-slate-600 shrink-0 shadow-xs">
-            Under ₹150
-          </button>
-          <button className="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold text-slate-600 flex items-center gap-0.5 shrink-0 shadow-xs">
-            Schedule <ChevronDown className="w-3 h-3 text-slate-400" />
-          </button>
-          <button className="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold text-slate-600 shrink-0 shadow-xs">
-            Rating 4.0+
-          </button>
-        </div>
-
-        {/* Recommended for You Grid */}
-        <div className="space-y-3">
+      <div className="flex-grow bg-[#f4f4f6] px-4 pt-4 space-y-4">
+        {/* Restaurants list */}
+        <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-[11px] font-black text-slate-500 uppercase tracking-widest">
-              RECOMMENDED FOR YOU
+              Available Restaurants
             </h3>
-            <MoreHorizontal className="w-4 h-4 text-slate-400" />
+            <span className="text-[10px] font-bold text-slate-400">{restaurants.length} options</span>
           </div>
-
-          <div className="grid grid-cols-2 gap-3.5">
-            {restaurants.slice(0, 3).map((r) => (
-              <div
-                key={r.id}
-                onClick={() => onRestaurant(r)}
-                className="bg-white rounded-2xl overflow-hidden shadow-xs cursor-pointer border border-slate-50 flex flex-col group transform hover:scale-[1.01] transition-transform duration-200"
-              >
-                {/* Image block */}
-                <div className="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden">
-                  <SafeImage src={r.image} alt={r.name} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
-                  
-                  {/* Offer tag top-left */}
-                  <div className="absolute top-2 left-2 bg-black/75 backdrop-blur-xs text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">
-                    {r.offer}
-                  </div>
-
-                  {/* Rating bottom-left */}
-                  <div className="absolute bottom-2 left-2 bg-[#24963f] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded flex items-center gap-0.5">
-                    <span>{r.rating.toFixed(1)}</span>
-                    <Star className="w-2.5 h-2.5 fill-current" />
-                  </div>
-                </div>
-
-                {/* Text details */}
-                <div className="p-2 text-left flex flex-col">
-                  <h4 className="text-[12px] font-extrabold text-slate-800 truncate leading-tight">
-                    {r.name}
-                  </h4>
-                  <span className="text-[9px] font-bold text-slate-400 mt-0.5 leading-none">
-                    {r.time} • Dine-in & Pickup
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        
-        {/* Large cards list below recommended grid (Image 4) */}
-        <div className="space-y-4 pt-2">
-          <div className="flex items-center justify-between border-t border-slate-100 pt-4">
-            <h3 className="text-[11px] font-black text-slate-500 uppercase tracking-widest">
-              8 RESTAURANTS DELIVERING TO YOU
-            </h3>
-            <MoreHorizontal className="w-4 h-4 text-slate-400" />
-          </div>
-          <span className="text-[10px] font-bold text-slate-400 block -mt-2">Featured</span>
 
           <div className="space-y-4">
             {restaurants.map((r) => (
@@ -1316,35 +1152,6 @@ export function CheckoutScreen({
           </div>
         )}
 
-        {/* GCF Gold Promotion (Image 5) */}
-        <div className="bg-white rounded-3xl p-4 shadow-xs border border-slate-100 flex items-center justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 bg-amber-50 border border-[#d4af37]/30 rounded-full flex items-center justify-center text-[#d4af37] shrink-0 mt-0.5">
-              <span className="text-xl">👑</span>
-            </div>
-            <div className="flex flex-col text-left">
-              <h3 className="text-[13px] font-black text-slate-800 leading-snug">
-                Get GCF Gold for 3 months at ₹1
-              </h3>
-              <p className="text-[10px] font-bold text-slate-400 mt-0.5 leading-snug max-w-[200px]">
-                Enjoy FREE delivery above ₹99 and extra offers with Gold.
-              </p>
-              <button className="text-[10px] font-extrabold text-[#ff6600] hover:underline mt-1.5 flex items-center gap-0.5">
-                Learn more <ChevronRight className="w-3 h-3" />
-              </button>
-            </div>
-          </div>
-          
-          <div className="flex flex-col items-center shrink-0">
-            <button className="h-8 bg-white text-[#ff6600] border border-orange-200 hover:bg-orange-50 rounded-xl px-4 text-[11px] font-black uppercase shadow-xs transition-colors">
-              ADD
-            </button>
-            <span className="text-[9px] font-extrabold text-slate-400 mt-1 leading-none">
-              ₹1
-            </span>
-          </div>
-        </div>
-
         {/* Selected food list */}
         <div className="bg-white rounded-3xl p-4 shadow-xs border border-slate-100">
           {lines.length > 0 ? (
@@ -1514,76 +1321,6 @@ export function CheckoutScreen({
           <ChevronRight className="w-4 h-4 text-slate-400" />
         </div>
 
-        {/* Feeding India (Image 8) */}
-        <div className="bg-white rounded-3xl p-4 shadow-xs border border-slate-100 text-left flex flex-col gap-3 overflow-hidden">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1 flex flex-col gap-1">
-              <h2 className="text-[13px] font-black text-slate-800 flex items-center gap-1 leading-none">
-                Join us at feeding India
-                <span className="w-4 h-4 rounded-full bg-slate-100 flex items-center justify-center font-extrabold text-[10px] text-slate-500 cursor-pointer">
-                  i
-                </span>
-              </h2>
-              <p className="text-[10px] font-bold text-slate-400 leading-snug">
-                Together, we can fuel young minds to grow, learn, and thrive.
-              </p>
-            </div>
-            
-            {/* Cartoon Banner Illustration mockup */}
-            <div className="relative w-[84px] h-[52px] rounded-xl bg-sky-100 overflow-hidden border border-sky-200 shrink-0 flex items-end justify-center">
-              <div className="absolute inset-0 bg-gradient-to-t from-emerald-100 to-sky-100"></div>
-              {/* Simple stylized vectors for children */}
-              <div className="w-6 h-8 bg-pink-300 rounded-t-full absolute left-2 bottom-0 flex items-center justify-center text-[8px]">👧</div>
-              <div className="w-6 h-8 bg-blue-300 rounded-t-full absolute right-2 bottom-0 flex items-center justify-center text-[8px]">👦</div>
-              <span className="absolute top-1 right-3 text-[8px]">🪁</span>
-            </div>
-          </div>
-
-          <div className="border-t border-slate-50 pt-2 flex flex-col gap-2">
-            <span className="text-[10px] font-extrabold text-slate-500">
-              Donate with every order ➔
-            </span>
-            
-            <div className="grid grid-cols-4 gap-2 text-[11px] font-black">
-              {[5, 10, 15].map((amt) => {
-                const isSelected = donationAmount === amt;
-                return (
-                  <button
-                    key={amt}
-                    onClick={() => setDonationAmount(isSelected ? null : amt)}
-                    className={cn(
-                      "h-10 rounded-xl border flex flex-col items-center justify-center relative transition-all duration-200",
-                      isSelected
-                        ? "bg-orange-50 border-[#ff6600] text-[#ff6600]"
-                        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                    )}
-                  >
-                    {amt === 15 && (
-                      <span className="absolute -top-2 bg-[#ff6600] text-white text-[7px] font-black px-1 rounded-md py-0.2 tracking-wider scale-90">
-                        1 MEAL
-                      </span>
-                    )}
-                    <span>₹{amt}</span>
-                  </button>
-                );
-              })}
-              
-              <button
-                onClick={() => {
-                  const val = prompt("Enter custom amount in ₹:");
-                  if (val && !isNaN(Number(val))) setDonationAmount(Number(val));
-                }}
-                className={cn(
-                  "h-10 rounded-xl border flex items-center justify-center bg-white border-slate-200 text-slate-700 hover:bg-slate-50",
-                  donationAmount && ![5, 10, 15].includes(donationAmount) ? "bg-orange-50 border-[#ff6600] text-[#ff6600]" : ""
-                )}
-              >
-                <span>{donationAmount && ![5, 10, 15].includes(donationAmount) ? `₹${donationAmount}` : "Custom"}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
         {/* Cancellation Policy (Image 10) */}
         <div className="bg-white rounded-3xl p-4 shadow-xs border border-slate-100 text-left flex flex-col gap-2">
           <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest leading-none">
@@ -1681,7 +1418,7 @@ export function ProfileScreen({
       {/* Scroll area */}
       <div className="p-4 space-y-4">
         
-        {/* Profile Card & Gold Banner (Image 7) */}
+        {/* Profile Card (Image 7) */}
         <div className="bg-white rounded-3xl overflow-hidden shadow-xs border border-slate-100 flex flex-col">
           {/* Profile details */}
           <div className="p-4 flex items-center gap-4">
@@ -1699,18 +1436,6 @@ export function ProfileScreen({
             </div>
           </div>
 
-          {/* Join GCF Gold bar */}
-          <div className="bg-slate-950 text-white px-4 py-3.5 flex items-center justify-between cursor-pointer hover:bg-slate-900 transition-colors">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 bg-[#d4af37] text-white rounded-full flex items-center justify-center text-[10px] font-bold pb-[1px]">
-                ★
-              </span>
-              <span className="text-[12px] font-extrabold tracking-wide">
-                Join GCF Gold
-              </span>
-            </div>
-            <ChevronRight className="w-4.5 h-4.5 text-[#d4af37]" />
-          </div>
         </div>
 
         {/* Widgets Grid: Money & Coupons */}
